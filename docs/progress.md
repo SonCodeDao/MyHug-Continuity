@@ -12,7 +12,7 @@ Implemented and validated within the available provider access.
 - Project-local Aionis configuration installed for each host; host project trust/approval is still required. No persistent hook trust bypass was used.
 - Local suite: 18 passed, no failures. See testing.md for detailed measured results and the distinction between live model calls and adapter fixtures.
 
-Remaining: authenticate Claude Code and repeat the live cross-provider harness, confirm actual host-dispatched Stop events using normal trust flow, then run comparative continuity benchmarks. The first hosted CI run for 0.1.0 completed successfully on its three-platform matrix.
+Remaining: authenticate Claude Code and repeat the live cross-provider harness, confirm actual host-dispatched Stop events using normal trust flow, then run comparative continuity benchmarks. Hosted CI for both 0.1.0 and the 0.2.0 implementation commit completed successfully on the Windows, Linux and macOS matrix.
 
 ## 0.1.0 local proof of concept
 
@@ -35,6 +35,6 @@ See testing.md for observed results.
 - Live SQLite is plaintext; encrypted backups are independent. Automated capture has a limited credential-pattern guard; no comprehensive secret redaction or cross-account ACLs.
 - Backup raw snapshots are capped at 128 MiB; publication requires hard links.
 - Node SQLite is a release-candidate API. Re-evaluate Rust for standalone packaging and desktop integration.
-- Version 0.2.0 hosted CI, desktop, embeddings and sync are pending or deferred.
+- Desktop, embeddings and sync are deferred.
 
 Next milestone: complete authenticated two-provider model continuity and host lifecycle verification, then compare agent continuity against manual handoffs before extending interfaces.

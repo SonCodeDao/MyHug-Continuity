@@ -22,7 +22,7 @@ Windows 10.0.26200, Node 26.15.0, SQLite 3.54.1, Codex CLI 0.179.0-alpha.5.1 and
 
 The opt-in `npm run test:live` harness uses a fresh synthetic project. The observed run invoked a real Codex source, then used an explicitly labeled Claude-shaped Stop fixture because Claude lacked authentication, and invoked a fresh Codex recipient. The recipient called handoff_latest and recovered the fixture's exact marker, pending work and user-confirmed constraint. Scope isolation passed. The actual model source and receiver reported 44,727 and 33,302 input tokens respectively, with 256 and 140 output tokens. These values include provider prompt and tool overhead and are not a comparative efficiency benchmark. Claude's real MCP connection was checked independently; the Claude fixture is not evidence of a model-driven Claude turn.
 
-The v0.1.0 hosted CI run completed successfully on the configured Windows, Linux and macOS matrix. The v0.2.0 local suite includes the additional configuration safety, retry, root scope, credential screening and provider-labeled handoff tests.
+The v0.1.0 hosted CI run completed successfully on the configured Windows, Linux and macOS matrix. The v0.2.0 local suite includes the additional configuration safety, retry, root scope, credential screening and provider-labeled handoff tests. The [v0.2.0 CI run](https://github.com/SonCodeDao/MyHug-Aionis/actions/runs/50238565071) for implementation commit e78b17e completed successfully across all three supported platforms.
 
 ## 0.1.0 observed Windows results
 
