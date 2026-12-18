@@ -46,7 +46,7 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     }
     await connect(false, async (client, call) => {
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 6);
+      assert.equal(tools.length, 7);
       assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
       const context = await call('context_compile', { query: 'SQLite' });
       assert.equal(JSON.parse(context.content[0].text).userConfirmedConstraints.length, 1);
@@ -58,7 +58,7 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     });
     await connect(true, async (client, call) => {
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 8);
+      assert.equal(tools.length, 9);
       const invalid = await call('memory_add', {
         kind: 'constraint',
         content: 'Untrusted',
@@ -76,6 +76,8 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
       const checkpoint = JSON.parse(created.content[0].text);
       const handoff = await call('handoff', { id: checkpoint.id });
       assert.equal(JSON.parse(handoff.content[0].text).context.evidence[0].id, memory.id);
+      const latest = await call('handoff_latest');
+      assert.equal(JSON.parse(latest.content[0].text).checkpoint.id, checkpoint.id);
     });
   });
 }

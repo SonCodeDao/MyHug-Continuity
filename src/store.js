@@ -306,10 +306,20 @@ export class Store {
   checkpoints(project) {
     return this.db
       .prepare(
-        'SELECT snapshot FROM checkpoints WHERE project=? ORDER BY created_at DESC,id LIMIT 100',
+        'SELECT snapshot FROM checkpoints WHERE project=? ORDER BY created_at DESC,rowid DESC LIMIT 100',
       )
       .all(scope(project))
       .map((row) => JSON.parse(row.snapshot));
+  }
+
+  latestCheckpoint(project) {
+    const row = this.db
+      .prepare(
+        'SELECT snapshot FROM checkpoints WHERE project=? ORDER BY created_at DESC,rowid DESC LIMIT 1',
+      )
+      .get(scope(project));
+    if (!row) throw new Error('No checkpoint exists in this project.');
+    return JSON.parse(row.snapshot);
   }
 
   deleteCheckpoint(project, id) {
@@ -319,7 +329,7 @@ export class Store {
     });
   }
 
-  importSession(project, input, repository = null) {
+  importSession(project, input, repository = null, { idempotent = false } = {}) {
     scope(project);
     record(input, 'session', ['schemaVersion', 'source', 'memories', 'checkpoint']);
     if (
@@ -331,6 +341,15 @@ export class Store {
     }
     const source = string(input.source, 'Session source', 512);
     return this.transaction(() => {
+      if (idempotent) {
+        const previous = this.db
+          .prepare(
+            "SELECT snapshot FROM checkpoints WHERE project=? AND json_extract(snapshot, '$.claims.source')=? LIMIT 1",
+          )
+          .get(project, source);
+        if (previous)
+          return { memories: [], checkpoint: JSON.parse(previous.snapshot), duplicate: true };
+      }
       const memories = input.memories.map((item) => {
         record(item, 'memory', ['kind', 'content', 'importance']);
         return this.insertMemory(project, { ...item, source }, false);

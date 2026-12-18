@@ -6,9 +6,11 @@ Aionis operates locally without telemetry or network transmission. The operating
 
 The live database is plaintext. New database files request mode 0600 and new initial directories request mode 0700 on systems supporting POSIX permissions; Windows inherits directory ACLs. Protect the database and backups from sharing or source control.
 
-Imported and agent-supplied text is untrusted and remains unverified. Human confirmation is an explicit CLI convention, not cryptographic proof of identity. MCP binds a project at startup and exposes read tools by default. Opt-in write access permits unverified additions and checkpoint creation, but cannot confirm records, delete them, change scope or access arbitrary files. Receiving agents must assess context and conflicts independently.
+Imported and agent-supplied text is untrusted and remains unverified. Human confirmation is an explicit CLI convention, not cryptographic proof of identity. MCP binds a project at startup and exposes read tools by default. Opt-in write access permits unverified additions and checkpoint creation, but cannot confirm records, delete them, change scope or access arbitrary files. Provider provenance is a local launch label and is not cryptographic attestation. Receiving agents must assess context and conflicts independently.
 
-Memories, handoffs, checkpoints, Git paths/status and exports may contain sensitive text. The milestone does not scan or redact secrets and does not discover unrelated provider session files or authentication credentials. Review inputs and outputs before sharing.
+Memories, handoffs, checkpoints, Git paths/status and exports may contain sensitive text. Automated MCP writes and hook capture reject several obvious credential patterns. This guard is incomplete and is not a secret scanner or redactor. Aionis does not discover provider session files or authentication credentials. Review inputs and outputs before sharing.
+
+Project-local setup writes only selected provider configuration files and refuses existing divergent settings. Configuration contains machine-specific paths and should remain local. The Stop adapter requires an exact canonical project root, reads a bounded event from standard input, and consumes only an explicitly marked JSON summary at the end of the assistant's response. Unmarked text, prompt and transcript paths are ignored. No captured claims become human-confirmed. The adapter emits an empty success response and never requests continuation or blocking. Actual host trust and approvals must be respected. Model-driven validation is explicitly opt-in and uses synthetic data.
 
 ## Lifecycle
 

@@ -2,7 +2,29 @@
 
 Run npm ci, npm run build (JavaScript syntax checking), npm run lint, npm run format:check, npm test, npm run demo, and npm run benchmark. Tests use disposable directories and synthetic data.
 
-## Observed Windows milestone results
+## 0.2.0 observed integration results
+
+Windows 10.0.26200, Node 26.15.0, SQLite 3.54.1, Codex CLI 0.179.0-alpha.5.1 and Claude Code 2.1.352 (local validation install).
+
+| Check | Observed result |
+| --- | --- |
+| Automated suite | 18 passed; 0 failed |
+| Build, ESLint, Prettier | Passed |
+| Codex actual model read probe (memory_search) | Passed, exact synthetic marker retrieved |
+| Codex actual source model (memory_add and checkpoint_create) | Passed, persisted scoped records |
+| Fresh Codex actual receiving model (handoff_latest) | Passed, recovered marker, pending work and confirmed constraint |
+| Claude Code actual MCP client connection | Connected (mcp get and mcp list, isolated settings) |
+| Claude Code authenticated model turn | Unverified; auth status reported no login |
+| Codex-shaped and Claude-shaped Stop captures | Passed using independent CLI process fixtures |
+| Bidirectional provider-labeled MCP process continuity | Passed using official SDK clients |
+| Full Codex-to-Claude-to-Codex model continuity | Unverified, pending authenticated Claude session |
+| Actual host-driven Stop event dispatch | Unverified; host trust/approval pending |
+
+The opt-in `npm run test:live` harness uses a fresh synthetic project. The observed run invoked a real Codex source, then used an explicitly labeled Claude-shaped Stop fixture because Claude lacked authentication, and invoked a fresh Codex recipient. The recipient called handoff_latest and recovered the fixture's exact marker, pending work and user-confirmed constraint. Scope isolation passed. The actual model source and receiver reported 44,727 and 33,302 input tokens respectively, with 256 and 140 output tokens. These values include provider prompt and tool overhead and are not a comparative efficiency benchmark. Claude's real MCP connection was checked independently; the Claude fixture is not evidence of a model-driven Claude turn.
+
+The v0.1.0 hosted CI run completed successfully on the configured Windows, Linux and macOS matrix. The v0.2.0 local suite includes the additional configuration safety, retry, root scope, credential screening and provider-labeled handoff tests.
+
+## 0.1.0 observed Windows results
 
 Windows 10.0.26200, Node 26.15.0, SQLite 3.54.1.
 
@@ -19,7 +41,7 @@ Windows 10.0.26200, Node 26.15.0, SQLite 3.54.1.
 
 The suite covers persistence, isolation, version restoration, supersession through update, deletion, duplicate detection, conflicting claims and confirmation, byte budgets, malformed import rollback, malformed FTS inputs, Git state, CLI guards, backup integrity and safe restore, and MCP protocol/access controls.
 
-The CI workflow defines Windows, Linux and macOS jobs. Linux/macOS execution and hosted CI remain unverified.
+The CI workflow defines Windows, Linux and macOS jobs; the initial hosted run completed successfully.
 
 ## Synthetic benchmark
 
@@ -42,6 +64,6 @@ One run generated 200 unrelated observations, 8 labeled relevant decisions and 1
 
 These measurements are specific to the synthetic dataset and host. UTF-8 bytes are not model tokens. They do not establish general retrieval accuracy or real-agent improvement.
 
-## Planned cross-agent evaluation
+## Further cross-agent evaluation
 
-Freeze a reproducible repository task and hidden acceptance checks. Compare a new unassisted session, human-written summary/project instructions and Aionis handoff with the same agent configuration and context budget. Measure constraint preservation, recovered decisions, correct pending work, acceptance-check completion, repeated work, actual provider tokens, time and resources. Repeat with Codex and Claude Code using authorized synthetic sessions. Report failures and actual scores. This evaluation has not been run.
+The 0.2.0 live harness establishes functional capture and retrieval under the verified conditions above. A larger controlled comparative evaluation remains planned: freeze a repository task and hidden acceptance checks; compare fresh unassisted sessions, human-written summaries/project instructions and Aionis handoffs using the same agent configuration and context budget. Measure preserved constraints, recovered decisions, correct pending work, acceptance-check completion, repeated work, provider tokens, time and resources. Repeat with both authenticated models. Report failures and actual scores.

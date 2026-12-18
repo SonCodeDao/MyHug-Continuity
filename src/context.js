@@ -59,7 +59,8 @@ function compileSnapshot(store, project, query, budget = 12000, referenceIds = [
 
 export function handoff(store, project, id, query, budget) {
   return store.readSnapshot(() => {
-    const checkpoint = store.checkpoint(project, id);
+    const checkpoint =
+      id === undefined ? store.latestCheckpoint(project) : store.checkpoint(project, id);
     return {
       schemaVersion: 1,
       checkpoint,

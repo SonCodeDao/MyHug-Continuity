@@ -6,3 +6,8 @@ node_modules/
 *.db-*
 *.aionis-backup
 coverage/
+# Project-local client configuration generated with absolute local paths.
+.codex/config.toml
+.codex/hooks.json
+.claude/settings.local.json
+.mcp.json

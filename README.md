@@ -4,7 +4,7 @@
 
 Aionis is a local memory and continuity engine for development agents. It captures structured session information, preserves provenance and user-confirmed constraints, retrieves relevant memory, and transfers checkpoints between agents using portable JSON.
 
-Status: 0.1.0 local proof of concept, validated on Windows.
+Status: 0.2.0 coding-agent integration milestone, validated on Windows. Codex model-driven MCP calls and Claude Code MCP health checks have been verified.
 
 ## Quick start
 
@@ -42,7 +42,8 @@ Run `node src/cli.js --help` for all commands. The npm package declares the `aio
 - SQLite schema migrations, FTS5 deterministic retrieval, current-version search and atomic structured session import.
 - Context compilation with confirmed constraints, evidence, byte budgets and missing-reference reporting.
 - Checkpoints with objective, completed/pending work, decisions, constraints, failures, verification claims and optional Git observation.
-- Portable handoffs, project-bound stdio MCP, encrypted and explicit plaintext backups, safe recovery to a new database.
+- Portable handoffs, latest-checkpoint retrieval, provider-labeled stdio MCP, encrypted and explicit plaintext backups, safe recovery to a new database.
+- Project-local Codex and Claude Code setup and opt-in capture of explicit structured final-response summaries.
 
 ## Usage
 
@@ -66,6 +67,7 @@ aionis checkpoint show --project sample --id <checkpoint-id>
 aionis checkpoint delete --project sample --id <checkpoint-id> --yes
 aionis context compile --project sample --query "search" --budget 12000
 aionis handoff --project sample --id <checkpoint-id>
+aionis handoff --project sample
 aionis serve --project sample
 ```
 
@@ -98,7 +100,7 @@ Use `--plain` only for a deliberately unencrypted copy. Destinations must have e
 
 ## Integrations
 
-Agents can consume reviewed handoffs manually. MCP supports read-only tools by default with a single project binding. `--allow-write` enables unverified evidence and checkpoint creation. See [integration setup and verification status](docs/integrations.md).
+Agents can retrieve the latest handoff via MCP, with each model session sharing only its configured project. MCP defaults to read-only access; `--allow-write` enables unverified evidence and checkpoint creation. Generate or install project-local host configuration using `integration config` or `integration setup`. The optional `--capture` flag installs a Stop hook that captures an explicitly marked, structured summary. Client-specific configuration and verification steps are documented in [integrations](docs/integrations.md).
 
 ## Documentation
 
@@ -106,6 +108,6 @@ Agents can consume reviewed handoffs manually. MCP supports read-only tools by d
 - [Testing and benchmark results](docs/testing.md), [progress and known limits](docs/progress.md)
 - [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Changelog](CHANGELOG.md)
 
-Native session resumption, automatic capture hooks, semantic embeddings, sync, advanced verified learning, desktop UI and account-level authorization remain planned. Actual Codex/Claude model sessions and non-Windows execution remain unverified.
+Native session resumption, semantic embeddings, sync, advanced verified learning, desktop UI and account-level authorization remain planned. Live Codex model calls and Claude Code connection were validated. Live Claude model calls and end-to-end cross-provider model continuity require Claude authentication. Actual host-dispatched Stop hooks require host-specific trust and verification.
 
 Licensed under [Apache License 2.0](LICENSE).

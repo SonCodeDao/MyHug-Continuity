@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — Coding-agent integration
+
+- Project-local Codex and Claude Code MCP setup with explicit opt-in capture and writes; refuses conflicting existing settings.
+- Provider-specific provenance, latest-checkpoint handoff and idempotent Stop-event capture of structured summaries.
+- Capture scope validation, bounded inputs, obvious-credential guard and rejection of forged confirmation fields.
+- Cross-provider adapter and MCP process tests, live Codex source/receiver validation, Claude Code MCP connection validation, and an opt-in model continuity harness.
+
+Live Claude model invocation and actual host-dispatched Stop hooks remain unverified.
+
 ## 0.1.0 — Initial local development milestone
 
 - SQLite/FTS5 storage, scoped CRUD, history and explicit human confirmation.

@@ -3,6 +3,7 @@ import { serveStdio, StdioServerTransport } from '@modelcontextprotocol/server/s
 import { z } from 'zod/v4';
 import { compileContext, handoff } from './context.js';
 import { kinds } from './domain.js';
+import { provider, rejectSensitive } from './integrations.js';
 
 const id = z.string().min(1).max(80);
 const query = z.string().min(1).max(4096);
@@ -10,8 +11,9 @@ const budget = z.int().min(512).max(1000000).optional();
 const limit = z.int().min(1).max(100).optional();
 const list = z.array(z.string().max(1024)).max(50).optional();
 
-export function createServer(store, project, allowWrite) {
-  const server = new McpServer({ name: 'myhug-aionis', version: '0.1.0' });
+export function createServer(store, project, allowWrite, host) {
+  const source = 'mcp:' + (host === undefined ? 'agent' : provider(host));
+  const server = new McpServer({ name: 'myhug-aionis', version: '0.2.0' });
 
   function tool(name, description, inputSchema, readOnly, handler) {
     server.registerTool(
@@ -65,6 +67,13 @@ export function createServer(store, project, allowWrite) {
     true,
     (args) => handoff(store, project, args.id, args.query, args.budget),
   );
+  tool(
+    'handoff_latest',
+    'Retrieve the newest checkpoint and relevant current memory for resuming this project.',
+    z.strictObject({ query: query.optional(), budget }),
+    true,
+    (args) => handoff(store, project, undefined, args.query, args.budget),
+  );
 
   if (allowWrite) {
     tool(
@@ -76,7 +85,10 @@ export function createServer(store, project, allowWrite) {
         importance: z.int().min(1).max(5).optional(),
       }),
       false,
-      (args) => store.remember(project, { ...args, source: 'mcp:agent' }),
+      (args) => {
+        rejectSensitive(args);
+        return store.remember(project, { ...args, source });
+      },
     );
     tool(
       'checkpoint_create',
@@ -92,13 +104,16 @@ export function createServer(store, project, allowWrite) {
         memoryIds: z.array(id).max(150).optional(),
       }),
       false,
-      (args) => store.createCheckpoint(project, { ...args, source: 'mcp:agent' }),
+      (args) => {
+        rejectSensitive(args);
+        return store.createCheckpoint(project, { ...args, source });
+      },
     );
   }
   return server;
 }
 
-export async function serve(store, project, allowWrite) {
+export async function serve(store, project, allowWrite, host) {
   const transport = new StdioServerTransport(process.stdin, process.stdout, {
     maxBufferSize: 1024 * 1024,
   });
@@ -106,7 +121,7 @@ export async function serve(store, project, allowWrite) {
     process.stdin.once('end', resolve);
     process.stdin.once('close', resolve);
   });
-  const handle = serveStdio(() => createServer(store, project, allowWrite), {
+  const handle = serveStdio(() => createServer(store, project, allowWrite, host), {
     transport,
     onerror: (error) => console.error('aionis MCP: ' + error.message),
   });

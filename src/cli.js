@@ -7,6 +7,7 @@ import { Store } from './store.js';
 import { compileContext, handoff } from './context.js';
 import { inspectRepository } from './repository.js';
 import { scope } from './domain.js';
+import { integrationConfig, provider, setupIntegration } from './integrations.js';
 
 const help = `MyHug Aionis — Many minds. One memory.
 
@@ -19,7 +20,10 @@ Project commands require --project <lowercase-id>.
   doctor
   backup           --file <new-file> [--plain]
   restore          --file <backup-file> --db <new-database>
-  serve            [--allow-write]
+  serve            [--allow-write] [--provider codex|claude-code]
+  integration config --provider codex|claude-code --root <directory> [--capture] [--allow-write]
+  integration setup  --provider codex|claude-code --root <directory> [--capture] [--allow-write]
+  hook capture     --provider codex|claude-code --root <directory> (Stop JSON on stdin)
   memory add       --kind <type> --content <text> --source <text> [--confirm-user] [--importance 1..5]
   memory list      [--limit <number>]
   memory search    --query <text> [--limit <number>]
@@ -34,7 +38,7 @@ Project commands require --project <lowercase-id>.
   checkpoint delete --id <id> --yes
   session import   --file <session.json> [--repo <directory>]
   context compile  --query <text> [--budget <UTF-8 bytes>]
-  handoff          --id <checkpoint-id> [--query <text>] [--budget <UTF-8 bytes>]
+  handoff          [--id <checkpoint-id>] [--query <text>] [--budget <UTF-8 bytes>]
 
 Kinds: preference, working-style, knowledge, constraint, decision,
        fact, observation, failure, progress, session.
@@ -63,7 +67,10 @@ const specs = {
   'session import': ['project', 'file', 'repo'],
   'context compile': ['project', 'query', 'budget'],
   handoff: ['project', 'id', 'query', 'budget'],
-  serve: ['project', 'allow-write'],
+  serve: ['project', 'allow-write', 'provider'],
+  'integration config': ['project', 'provider', 'root', 'capture', 'allow-write'],
+  'integration setup': ['project', 'provider', 'root', 'capture', 'allow-write'],
+  'hook capture': ['project', 'provider', 'root'],
 };
 
 const readCommands = new Set([
@@ -133,7 +140,9 @@ async function main(args) {
     console.log(help);
     return;
   }
-  const command = ['memory', 'checkpoint', 'session', 'context'].includes(first)
+  const command = ['memory', 'checkpoint', 'session', 'context', 'integration', 'hook'].includes(
+    first,
+  )
     ? first + ' ' + args.shift()
     : first;
   if (!Object.hasOwn(specs, command)) throw new Error('Unknown command. Run aionis --help.');
@@ -141,7 +150,7 @@ async function main(args) {
     ['db', 'help', ...specs[command]].map((name) => [
       name,
       {
-        type: ['help', 'confirm-user', 'yes', 'allow-write', 'plain'].includes(name)
+        type: ['help', 'confirm-user', 'yes', 'allow-write', 'plain', 'capture'].includes(name)
           ? 'boolean'
           : 'string',
       },
@@ -154,6 +163,24 @@ async function main(args) {
   }
   const project = specs[command].includes('project') ? scope(values.project) : undefined;
   const path = resolve(values.db ?? defaultPath());
+  if (command === 'integration config' || command === 'integration setup') {
+    const config = integrationConfig({
+      host: values.provider,
+      project,
+      root: values.root,
+      db: path,
+      capture: values.capture === true,
+      allowWrite: values['allow-write'] === true,
+    });
+    if (command === 'integration setup') {
+      const existing = new Store(path, { readOnly: true });
+      existing.close();
+      console.log(JSON.stringify(setupIntegration(config)));
+    } else {
+      console.log(JSON.stringify(config));
+    }
+    return;
+  }
   if (command === 'restore') {
     if (!values.db || !values.file)
       throw new Error('Restore requires --file and an explicit new --db path.');
@@ -185,7 +212,15 @@ async function main(args) {
   try {
     if (command === 'serve') {
       const { serve } = await import('./mcp.js');
-      await serve(store, project, values['allow-write'] === true);
+      const host = values.provider === undefined ? undefined : provider(values.provider);
+      await serve(store, project, values['allow-write'] === true, host);
+      return;
+    }
+    if (command === 'hook capture') {
+      const { readHookInput, captureHook } = await import('./hook.js');
+      const event = await readHookInput(process.stdin);
+      captureHook(store, { host: values.provider, project, root: values.root }, event);
+      console.log('{}');
       return;
     }
     const repo = () => (values.repo ? inspectRepository(values.repo) : null);
