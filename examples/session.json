@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "source": "manual:codex:example-session",
+  "memories": [
+    {"kind": "decision", "content": "Use SQLite FTS5 for local deterministic search.", "importance": 5},
+    {"kind": "failure", "content": "The first migration failed because the table already existed."}
+  ],
+  "checkpoint": {
+    "objective": "Finish SQLite search and validate persistence",
+    "completed": ["Implemented the memory table"],
+    "pending": ["Run the restart test"],
+    "decisions": ["Use deterministic retrieval"],
+    "constraints": ["Keep storage local"],
+    "failures": ["Migration failure documented above"],
+    "verification": ["Recorded by the originating agent; needs independent verification"]
+  }
+}

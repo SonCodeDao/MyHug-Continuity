@@ -1,0 +1,10 @@
+{
+  "objective": "Finish SQLite retrieval",
+  "source": "manual:developer",
+  "completed": ["Created the storage schema"],
+  "pending": ["Run persistence tests"],
+  "decisions": ["Use deterministic search"],
+  "constraints": ["Retain local storage"],
+  "failures": [],
+  "verification": ["Pending independent validation"]
+}

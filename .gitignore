@@ -1,0 +1,8 @@
+node_modules/
+.aionis/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.aionis-backup
+coverage/

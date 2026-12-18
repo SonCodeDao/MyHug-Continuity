@@ -1,0 +1,43 @@
+{
+  "name": "myhug-aionis",
+  "version": "0.1.0",
+  "description": "Many minds. One memory. Local AI memory and continuity engine.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=26.1.0 <27"
+  },
+  "bin": {
+    "aionis": "./src/cli.js"
+  },
+  "scripts": {
+    "build": "node scripts/check.js",
+    "lint": "eslint src test scripts",
+    "test": "node --test",
+    "demo": "node scripts/demo.js",
+    "format": "prettier --write src test scripts eslint.config.js",
+    "format:check": "prettier --check src test scripts eslint.config.js",
+    "benchmark": "node scripts/benchmark.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3"
+  },
+  "files": [
+    "src",
+    "docs",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md"
+  ]
+}
