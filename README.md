@@ -1,113 +1,144 @@
+<div align="center">
+
 # MyHug Aionis
 
 **Many minds. One memory.**
 
-Aionis is a local memory and continuity engine for development agents. It captures structured session information, preserves provenance and user-confirmed constraints, retrieves relevant memory, and transfers checkpoints between agents using portable JSON.
+Local-first, model-agnostic memory and task continuity for AI coding agents.
 
-Status: 0.2.0 coding-agent integration milestone, validated on Windows. Codex model-driven MCP calls and Claude Code MCP health checks have been verified.
+[![CI](https://github.com/SonCodeDao/MyHug-Aionis/actions/workflows/ci.yml/badge.svg)](https://github.com/SonCodeDao/MyHug-Aionis/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+![Status](https://img.shields.io/badge/status-early%20development-orange)
+![Node.js](https://img.shields.io/badge/Node.js-26.x-339933)
+
+[Quick start](#quick-start) · [Agent integrations](#agent-integrations) · [Validation](#validation) · [Roadmap](#roadmap)
+
+</div>
+
+## Why Aionis?
+
+Every new AI session has to rediscover what the previous one learned. Switching agents can also mean losing decisions, project constraints, verification results and unfinished work.
+
+MyHug Aionis gives a project its own durable memory. Record relevant knowledge, compile context for the next task, and hand off progress between compatible agents through a shared local SQLite database.
+
+**Your project context stays under your control.** The engine runs locally without a mandatory account, cloud backend, paid API, language model or GPU.
+
+## What it does
+
+| Capability | What you can do |
+|---|---|
+| **Project memory** | Store, search, update, review and restore scoped knowledge with provenance and version history. |
+| **Context compilation** | Retrieve relevant evidence and preserve human-confirmed constraints within a byte budget. |
+| **Task continuity** | Record objectives, decisions, completed work, pending tasks and Git observations as checkpoints. |
+| **Agent handoff** | Retrieve the latest checkpoint and context through CLI or project-scoped MCP. |
+| **Opt-in capture** | Capture deliberately marked summaries from supported agent Stop-event adapters. |
+| **Recovery** | Create encrypted backups and restore to a new database with integrity checks. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Codex] <-->|MCP| E[Aionis engine]
+    C[Claude Code] <-->|MCP| E
+    L[Local CLI] <-->|Commands| E
+    E <--> D[(SQLite + FTS5)]
+    E --> H[Context and handoffs]
+```
+
+Aionis preserves structured memory and checkpoints in the project you select. A receiving agent can request a handoff, verify the recorded claims, and continue with the relevant context. Imported and agent-generated claims remain unverified until a human explicitly confirms them.
 
 ## Quick start
 
-Requirements: Node.js 26.1 or newer within 26.x, npm, and Git (for repository observation and development). Node includes SQLite. Dependency installation requires registry access; local memory operations require no provider credentials, model, GPU, paid API, or network.
+**Requirements:** Node.js 26.1+ within the 26.x series, npm and Git. No AI provider login is required to run the local demo.
 
-From the repository in PowerShell 7:
-
-```powershell
+```bash
+git clone https://github.com/SonCodeDao/MyHug-Aionis.git
+cd MyHug-Aionis
 npm ci
-npm run build
-npm test
 npm run demo
 ```
 
-The demo uses a disposable database and separate CLI processes. To retain your own project data:
+The demo imports a synthetic session, persists memory across separate CLI processes and produces a scoped handoff.
+
+### Create your own memory
+
+PowerShell example:
 
 ```powershell
 $env:AIONIS_DB = Join-Path $PWD '.aionis\memory.sqlite'
 node src/cli.js init
 node src/cli.js memory add --project sample --kind constraint --content 'Keep storage local' --source 'human:manual' --confirm-user
-$session = node src/cli.js session import --project sample --file examples/session.json | ConvertFrom-Json
-node src/cli.js memory search --project sample --query 'SQLite'
-node src/cli.js handoff --project sample --id $session.checkpoint.id | Set-Content -Encoding utf8 .aionis/handoff.json
-node src/cli.js status
-node src/cli.js doctor
+node src/cli.js session import --project sample --file examples/session.json
+node src/cli.js handoff --project sample
 ```
 
-Review the handoff and provide it as context to the receiving agent. Its checkpoint includes reported progress, pending work and optional local Git observation. Independently assess claims and current authorization.
+Use `node src/cli.js --help` to explore memory history, search, checkpoints, context compilation, integration setup, backups and recovery. The `aionis` executable is declared for installation from source; a public npm package has not yet been released.
 
-Run `node src/cli.js --help` for all commands. The npm package declares the `aionis` executable for future local installation and distribution. No package has been published.
+## Agent integrations
 
-## Implemented features
-
-- Project-scoped CRUD, stable IDs, version history, duplicate detection, provenance, importance and explicit human confirmation.
-- SQLite schema migrations, FTS5 deterministic retrieval, current-version search and atomic structured session import.
-- Context compilation with confirmed constraints, evidence, byte budgets and missing-reference reporting.
-- Checkpoints with objective, completed/pending work, decisions, constraints, failures, verification claims and optional Git observation.
-- Portable handoffs, latest-checkpoint retrieval, provider-labeled stdio MCP, encrypted and explicit plaintext backups, safe recovery to a new database.
-- Project-local Codex and Claude Code setup and opt-in capture of explicit structured final-response summaries.
-
-## Usage
-
-The examples below use the executable name. From source, replace `aionis` with `node src/cli.js`.
-
-```text
-aionis init
-aionis status
-aionis doctor
-aionis memory add --project sample --kind decision --content "Use FTS5" --source "manual:session"
-aionis memory list --project sample
-aionis memory search --project sample --query "FTS5"
-aionis memory show --project sample --id <memory-id>
-aionis memory update --project sample --id <memory-id> --kind decision --content "Use SQLite FTS5" --source "manual:review"
-aionis memory history --project sample --id <memory-id>
-aionis memory restore --project sample --id <memory-id> --version 1
-aionis memory delete --project sample --id <memory-id> --yes
-aionis checkpoint create --project sample --file examples/checkpoint.json --repo .
-aionis checkpoint list --project sample
-aionis checkpoint show --project sample --id <checkpoint-id>
-aionis checkpoint delete --project sample --id <checkpoint-id> --yes
-aionis context compile --project sample --query "search" --budget 12000
-aionis handoff --project sample --id <checkpoint-id>
-aionis handoff --project sample
-aionis serve --project sample
-```
-
-All commands accept `--db <path>` after the command. Project identifiers are explicit lowercase identifiers of 1–80 characters. List defaults to 100 and supports up to 1,000 entries. Checkpoint list shows up to 100 recent entries.
-
-Default database locations:
-
-- Windows: %LOCALAPPDATA%\MyHug\Aionis\memory.sqlite
-- macOS: ~/Library/Application Support/MyHug Aionis/memory.sqlite
-- Linux: $XDG_DATA_HOME/myhug-aionis/memory.sqlite or ~/.local/share/myhug-aionis/memory.sqlite
-
-Use `--confirm-user` only for human-authorized content. Updates create a new current version and default to unverified unless confirmed again. Duplicates return the existing ID. Restore creates a new version with the historical content and verification status. Delete removes the current record and history; old checkpoint references may remain and are reported as missing.
-
-## Backup and recovery
-
-The live database is plaintext. Encrypted backups use AES-256-GCM and scrypt. PowerShell 7 example:
+Configure Codex and Claude Code to share the same explicitly selected project and database:
 
 ```powershell
-$env:AIONIS_BACKUP_PASSWORD = Read-Host 'Backup passphrase (at least 12 characters)' -MaskInput
-try {
-  node src/cli.js backup --file .aionis/sample.aionis-backup
-  node src/cli.js restore --file .aionis/sample.aionis-backup --db .aionis/recovered.sqlite
-  node src/cli.js doctor --db .aionis/recovered.sqlite
-} finally {
-  Remove-Item Env:AIONIS_BACKUP_PASSWORD
-}
+node src/cli.js integration setup --provider codex --project sample --root . --allow-write --capture
+node src/cli.js integration setup --provider claude-code --project sample --root . --allow-write --capture
 ```
 
-Use `--plain` only for a deliberately unencrypted copy. Destinations must have existing parent directories and support hard links. Existing destinations are refused. Recovery validates format, checksum, schema and database integrity before publishing a new database. Keep the passphrase and test restoration. See [Security](SECURITY.md).
+MCP is read-only by default. The optional flags enable unverified writes and structured-summary capture. Setup preserves existing divergent configuration and requires ordinary host trust and approval. Read the [integration guide](docs/integrations.md) before enabling capture.
 
-## Integrations
+## Validation
 
-Agents can retrieve the latest handoff via MCP, with each model session sharing only its configured project. MCP defaults to read-only access; `--allow-write` enables unverified evidence and checkpoint creation. Generate or install project-local host configuration using `integration config` or `integration setup`. The optional `--capture` flag installs a Stop hook that captures an explicitly marked, structured summary. Client-specific configuration and verification steps are documented in [integrations](docs/integrations.md).
+**Current development milestone: v0.2.0**
+
+| Verification | Result |
+|---|---|
+| Automated tests | 18 passed |
+| CI on Windows, Linux and macOS | Passed |
+| Real Codex model-driven MCP writes and retrieval | Passed |
+| Real Claude Code MCP connection | Connected |
+| Provider-labeled SDK and capture-adapter handoffs | Passed |
+| Full live Codex → Claude Code → Codex model handoff | Awaiting authenticated Claude Code access |
+| Actual host-dispatched Stop hooks | Awaiting host-specific verification |
+
+Reproduce local tests with:
+
+```bash
+npm run build
+npm run lint
+npm run format:check
+npm test
+npm run benchmark
+```
+
+The opt-in live acceptance test requires authenticated access to both providers:
+
+```bash
+npm run test:live -- --require-both
+```
+
+It reports a blocked run when either provider is unavailable. See the [test methodology and observed results](docs/testing.md) for details.
+
+## Privacy and security
+
+The SQLite database is local and currently plaintext. Encrypted backups use AES-256-GCM and scrypt. Capture is opt-in and restricted to the configured project. The engine includes a limited credential-pattern guard; review what you store and share. See [security and recovery considerations](SECURITY.md).
+
+## Roadmap
+
+- [x] Local memory, scoped search, checkpoints and backup recovery
+- [x] Codex and Claude Code MCP integration and structured capture adapters
+- [ ] Fully authenticated cross-provider continuity and host-hook validation
+- [ ] Evidence-based verification and conflict-resolution workflows
+- [ ] Semantic retrieval evaluation
+- [ ] Desktop workspace and optional portability improvements
 
 ## Documentation
 
-- [Research](docs/research.md), [ADR](docs/adr/0001-runtime.md) and [architecture](docs/architecture.md)
-- [Testing and benchmark results](docs/testing.md), [progress and known limits](docs/progress.md)
-- [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), [Changelog](CHANGELOG.md)
+- [Architecture](docs/architecture.md) · [Integration guide](docs/integrations.md)
+- [Tests and benchmarks](docs/testing.md) · [Development progress](docs/progress.md)
+- [Research](docs/research.md) · [Architecture decision](docs/adr/0001-runtime.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
-Native session resumption, semantic embeddings, sync, advanced verified learning, desktop UI and account-level authorization remain planned. Live Codex model calls and Claude Code connection were validated. Live Claude model calls and end-to-end cross-provider model continuity require Claude authentication. Actual host-dispatched Stop hooks require host-specific trust and verification.
+## License
 
-Licensed under [Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE).
+
+Developed as an open-source project by **SonCodeDao**.
