@@ -57,7 +57,7 @@ const now = () => new Date().toISOString();
 export class Store {
   constructor(path, { initialize = false, readOnly = false } = {}) {
     if (!initialize && !existsSync(path))
-      throw new Error('Database missing. Run aionis init first.');
+      throw new Error('Database missing. Run myhug-continuity init first.');
     if (initialize) {
       mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
       try {
@@ -81,7 +81,7 @@ export class Store {
             const tables = this.db
               .prepare("SELECT count(*) AS n FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'")
               .get().n;
-            if (tables) throw new Error('Refusing to initialize a non-Aionis database.');
+            if (tables) throw new Error('Refusing to initialize a non-Continuity database.');
             this.db.exec(migration);
             this.db.exec(
               'PRAGMA application_id = ' +

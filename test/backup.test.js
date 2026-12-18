@@ -7,10 +7,10 @@ import { Store } from '../src/store.js';
 import { createBackup, restoreBackup } from '../src/backup.js';
 
 test('encrypted backup restores exact history, checkpoints and FTS safely', (t) => {
-  const directory = mkdtempSync(join(tmpdir(), 'aionis-backup-'));
+  const directory = mkdtempSync(join(tmpdir(), 'continuity-backup-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const db = join(directory, 'live.sqlite');
-  const archive = join(directory, 'copy.aionis-backup');
+  const archive = join(directory, 'copy.continuity-backup');
   const target = join(directory, 'restored.sqlite');
   const password = 'test-only-long-passphrase';
   const store = new Store(db, { initialize: true });
@@ -26,7 +26,7 @@ test('encrypted backup restores exact history, checkpoints and FTS safely', (t) 
     memoryIds: [memory.id],
   });
   store.close();
-  assert.throws(() => createBackup(db, archive), /AIONIS_BACKUP_PASSWORD/);
+  assert.throws(() => createBackup(db, archive), /CONTINUITY_BACKUP_PASSWORD/);
   createBackup(db, archive, password);
   assert.throws(() => createBackup(db, archive, password), /already exists/);
   assert.equal(readFileSync(archive, 'utf8').includes('SQLite improved'), false);
@@ -47,7 +47,7 @@ test('encrypted backup restores exact history, checkpoints and FTS safely', (t) 
   }
   const modified = JSON.parse(readFileSync(archive, 'utf8'));
   modified.sha256 = '0'.repeat(64);
-  const corrupted = join(directory, 'corrupt.aionis-backup');
+  const corrupted = join(directory, 'corrupt.continuity-backup');
   const unusable = join(directory, 'unusable.sqlite');
   writeFileSync(corrupted, JSON.stringify(modified));
   assert.throws(() => restoreBackup(corrupted, unusable, password), /checksum/);
@@ -55,10 +55,10 @@ test('encrypted backup restores exact history, checkpoints and FTS safely', (t) 
 });
 
 test('explicit plaintext backup is recoverable without a passphrase', (t) => {
-  const directory = mkdtempSync(join(tmpdir(), 'aionis-backup-'));
+  const directory = mkdtempSync(join(tmpdir(), 'continuity-backup-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const db = join(directory, 'live.sqlite');
-  const archive = join(directory, 'plain.aionis-backup');
+  const archive = join(directory, 'plain.continuity-backup');
   const target = join(directory, 'restored.sqlite');
   const store = new Store(db, { initialize: true });
   store.close();

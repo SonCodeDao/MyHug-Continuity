@@ -1,5 +1,10 @@
 # Changelog
 
+## Project rename
+
+- Renamed the project to MyHug Continuity, including the repository, package, CLI and MCP identity.
+- Preserved compatibility with existing version-1 backups, database paths, environment variables and capture markers from the previous name.
+
 ## 0.2.0 — Coding-agent integration
 
 - Project-local Codex and Claude Code MCP setup with explicit opt-in capture and writes; refuses conflicting existing settings.

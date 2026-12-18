@@ -1,9 +1,11 @@
 node_modules/
+.continuity/
 .aionis/
 *.sqlite
 *.sqlite-*
 *.db
 *.db-*
+*.continuity-backup
 *.aionis-backup
 coverage/
 # Project-local client configuration generated with absolute local paths.

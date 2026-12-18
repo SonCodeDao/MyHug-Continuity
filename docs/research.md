@@ -24,7 +24,7 @@ These findings describe accessible upstream material; no competitor was installe
 | [Membridge](https://github.com/10299hao/membridge-) | Documents project memory, native session readers and portable imports across coding tools. |
 | [Handoff](https://github.com/AniruddhaHumane/handoff) | Documents portable file-based handoffs across agents. |
 
-Aionis should test the combination of explicitly confirmed constraints, scoped deterministic retrieval, provenance, version recovery and structured checkpoints independent of model APIs. This is a proposed differentiator and requires comparative validation. Comparable systems already exist; no exclusivity or superiority is established.
+Continuity should test the combination of explicitly confirmed constraints, scoped deterministic retrieval, provenance, version recovery and structured checkpoints independent of model APIs. This is a proposed differentiator and requires comparative validation. Comparable systems already exist; no exclusivity or superiority is established.
 
 ## Implementation plan
 

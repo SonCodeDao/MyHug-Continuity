@@ -13,7 +13,7 @@ const list = z.array(z.string().max(1024)).max(50).optional();
 
 export function createServer(store, project, allowWrite, host) {
   const source = 'mcp:' + (host === undefined ? 'agent' : provider(host));
-  const server = new McpServer({ name: 'myhug-aionis', version: '0.2.0' });
+  const server = new McpServer({ name: 'myhug-continuity', version: '0.2.0' });
 
   function tool(name, description, inputSchema, readOnly, handler) {
     server.registerTool(
@@ -123,7 +123,7 @@ export async function serve(store, project, allowWrite, host) {
   });
   const handle = serveStdio(() => createServer(store, project, allowWrite, host), {
     transport,
-    onerror: (error) => console.error('aionis MCP: ' + error.message),
+    onerror: (error) => console.error('continuity MCP: ' + error.message),
   });
   await ended;
   await handle.close();

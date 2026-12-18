@@ -21,7 +21,8 @@ import {
 import { DatabaseSync } from 'node:sqlite';
 import { applicationId, migration, schemaVersion, Store } from './store.js';
 
-const format = 'myhug-aionis-backup';
+const format = 'myhug-continuity-backup';
+const legacyFormat = 'myhug-aionis-backup';
 const maxBytes = 128 * 1024 * 1024;
 const maxFileBytes = Math.ceil((maxBytes * 4) / 3) + 4096;
 const aad = Buffer.from(format + ':1:' + schemaVersion);
@@ -29,7 +30,7 @@ const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 function key(password, salt) {
   if (typeof password !== 'string' || password.length < 12 || Buffer.byteLength(password) > 1024) {
-    throw new Error('Set AIONIS_BACKUP_PASSWORD to a passphrase of at least 12 characters.');
+    throw new Error('Set CONTINUITY_BACKUP_PASSWORD to a passphrase of at least 12 characters.');
   }
   return scryptSync(password, salt, 32, { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
 }
@@ -46,7 +47,7 @@ function binary(value, name, length) {
 
 function exclusiveFile(path, bytes) {
   // Stage on the same volume and publish using a hard link, which fails if the destination exists.
-  const staging = join(dirname(path), '.aionis-' + randomUUID() + '.tmp');
+  const staging = join(dirname(path), '.continuity-' + randomUUID() + '.tmp');
   const fd = openSync(staging, 'wx', 0o600);
   try {
     try {
@@ -102,7 +103,7 @@ function validate(bytes) {
 export function createBackup(databasePath, destination, password, plain = false) {
   if (existsSync(destination)) throw new Error('Backup destination already exists.');
   if (!plain && !password)
-    throw new Error('Set AIONIS_BACKUP_PASSWORD or explicitly select --plain.');
+    throw new Error('Set CONTINUITY_BACKUP_PASSWORD or explicitly select --plain.');
   const store = new Store(databasePath, { readOnly: true });
   let bytes;
   try {
@@ -179,11 +180,11 @@ export function restoreBackup(source, destination, password) {
 
   if (
     !envelope ||
-    envelope.format !== format ||
+    ![format, legacyFormat].includes(envelope.format) ||
     envelope.version !== 1 ||
     envelope.schemaVersion !== schemaVersion
   )
-    throw new Error('Unsupported Aionis backup format.');
+    throw new Error('Unsupported Continuity backup format.');
   const payload = binary(envelope.payload, 'payload');
   if (payload.length > maxBytes || envelope.sha256 !== digest(payload))
     throw new Error('Backup checksum mismatch.');
@@ -203,7 +204,7 @@ export function restoreBackup(source, destination, password) {
     const derived = key(password, salt);
     try {
       const decipher = createDecipheriv('aes-256-gcm', derived, nonce);
-      decipher.setAAD(aad);
+      decipher.setAAD(Buffer.from(envelope.format + ':1:' + schemaVersion));
       decipher.setAuthTag(tag);
       bytes = Buffer.concat([decipher.update(payload), decipher.final()]);
     } catch {

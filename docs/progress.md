@@ -8,8 +8,8 @@ Implemented and validated within the available provider access.
 - Project-local config generation and exclusive setup with optional write tools and structured Stop capture.
 - Root-bound, bounded Stop event adapters with idempotent retries, unverified provenance and a conservative credential guard.
 - The real Codex client invoked memory_search, memory_add, checkpoint_create and handoff_latest in authenticated synthetic turns. A later fresh turn recovered the expected marker, pending task and confirmed constraint.
-- The real Claude Code CLI reported Connected to Aionis over stdio in isolated settings. Its authentication status reported no login; no actual Claude model invocation was performed. The two-way adapter/SDK continuity tests passed.
-- Project-local Aionis configuration installed for each host; host project trust/approval is still required. No persistent hook trust bypass was used.
+- The real Claude Code CLI reported Connected to Continuity over stdio in isolated settings. Its authentication status reported no login; no actual Claude model invocation was performed. The two-way adapter/SDK continuity tests passed.
+- Project-local Continuity configuration installed for each host; host project trust/approval is still required. No persistent hook trust bypass was used.
 - Local suite: 18 passed, no failures. See testing.md for detailed measured results and the distinction between live model calls and adapter fixtures.
 
 Remaining: authenticate Claude Code and repeat the live cross-provider harness, confirm actual host-dispatched Stop events using normal trust flow, then run comparative continuity benchmarks. Hosted CI for both 0.1.0 and the 0.2.0 implementation commit completed successfully on the Windows, Linux and macOS matrix.

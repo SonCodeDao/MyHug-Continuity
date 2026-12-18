@@ -7,9 +7,9 @@ import { Store } from '../src/store.js';
 import { compileContext, handoff } from '../src/context.js';
 import { createBackup, restoreBackup } from '../src/backup.js';
 
-const directory = mkdtempSync(join(tmpdir(), 'aionis-benchmark-'));
+const directory = mkdtempSync(join(tmpdir(), 'continuity-benchmark-'));
 const db = join(directory, 'memory.sqlite');
-const archive = join(directory, 'backup.aionis-backup');
+const archive = join(directory, 'backup.continuity-backup');
 const recovered = join(directory, 'recovered.sqlite');
 const store = new Store(db, { initialize: true });
 const source = 'synthetic:benchmark';

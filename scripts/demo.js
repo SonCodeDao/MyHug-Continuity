@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const dir = mkdtempSync(join(tmpdir(), 'aionis-demo-'));
+const dir = mkdtempSync(join(tmpdir(), 'continuity-demo-'));
 const db = join(dir, 'memory.sqlite');
 const call = (...args) =>
   JSON.parse(

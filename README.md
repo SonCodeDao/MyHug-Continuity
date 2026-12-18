@@ -1,12 +1,12 @@
 <div align="center">
 
-# MyHug Aionis
+# MyHug Continuity
 
 **Many minds. One memory.**
 
 Local-first, model-agnostic memory and task continuity for AI coding agents.
 
-[![CI](https://github.com/SonCodeDao/MyHug-Aionis/actions/workflows/ci.yml/badge.svg)](https://github.com/SonCodeDao/MyHug-Aionis/actions/workflows/ci.yml)
+[![CI](https://github.com/SonCodeDao/MyHug-Continuity/actions/workflows/ci.yml/badge.svg)](https://github.com/SonCodeDao/MyHug-Continuity/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![Node.js](https://img.shields.io/badge/Node.js-26.x-339933)
@@ -15,11 +15,13 @@ Local-first, model-agnostic memory and task continuity for AI coding agents.
 
 </div>
 
-## Why Aionis?
+## Why Continuity?
+
+MyHug Continuity was previously named MyHug Aionis. The rename distinguishes this independently developed project from other memory products. Existing SQLite databases and version-1 backups remain compatible.
 
 Every new AI session has to rediscover what the previous one learned. Switching agents can also mean losing decisions, project constraints, verification results and unfinished work.
 
-MyHug Aionis gives a project its own durable memory. Record relevant knowledge, compile context for the next task, and hand off progress between compatible agents through a shared local SQLite database.
+MyHug Continuity gives a project its own durable memory. Record relevant knowledge, compile context for the next task, and hand off progress between compatible agents through a shared local SQLite database.
 
 **Your project context stays under your control.** The engine runs locally without a mandatory account, cloud backend, paid API, language model or GPU.
 
@@ -38,22 +40,22 @@ MyHug Aionis gives a project its own durable memory. Record relevant knowledge, 
 
 ```mermaid
 flowchart LR
-    A[Codex] <-->|MCP| E[Aionis engine]
+    A[Codex] <-->|MCP| E[Continuity engine]
     C[Claude Code] <-->|MCP| E
     L[Local CLI] <-->|Commands| E
     E <--> D[(SQLite + FTS5)]
     E --> H[Context and handoffs]
 ```
 
-Aionis preserves structured memory and checkpoints in the project you select. A receiving agent can request a handoff, verify the recorded claims, and continue with the relevant context. Imported and agent-generated claims remain unverified until a human explicitly confirms them.
+Continuity preserves structured memory and checkpoints in the project you select. A receiving agent can request a handoff, verify the recorded claims, and continue with the relevant context. Imported and agent-generated claims remain unverified until a human explicitly confirms them.
 
 ## Quick start
 
 **Requirements:** Node.js 26.1+ within the 26.x series, npm and Git. No AI provider login is required to run the local demo.
 
 ```bash
-git clone https://github.com/SonCodeDao/MyHug-Aionis.git
-cd MyHug-Aionis
+git clone https://github.com/SonCodeDao/MyHug-Continuity.git
+cd MyHug-Continuity
 npm ci
 npm run demo
 ```
@@ -65,14 +67,14 @@ The demo imports a synthetic session, persists memory across separate CLI proces
 PowerShell example:
 
 ```powershell
-$env:AIONIS_DB = Join-Path $PWD '.aionis\memory.sqlite'
+$env:CONTINUITY_DB = Join-Path $PWD '.continuity\memory.sqlite'
 node src/cli.js init
 node src/cli.js memory add --project sample --kind constraint --content 'Keep storage local' --source 'human:manual' --confirm-user
 node src/cli.js session import --project sample --file examples/session.json
 node src/cli.js handoff --project sample
 ```
 
-Use `node src/cli.js --help` to explore memory history, search, checkpoints, context compilation, integration setup, backups and recovery. The `aionis` executable is declared for installation from source; a public npm package has not yet been released.
+Use `node src/cli.js --help` to explore memory history, search, checkpoints, context compilation, integration setup, backups and recovery. The `myhug-continuity` executable is declared for installation from source; a public npm package has not yet been released.
 
 ## Agent integrations
 

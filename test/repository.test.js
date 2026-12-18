@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { inspectRepository } from '../src/repository.js';
 
 test('repository observation works before and after first commit without changing Git state', (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'aionis-git-'));
+  const dir = mkdtempSync(join(tmpdir(), 'continuity-git-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const git = (...args) =>
     execFileSync('git', ['-C', dir, ...args], {

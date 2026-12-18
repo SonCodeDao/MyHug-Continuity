@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { homedir } from 'node:os';
 import { Store } from './store.js';
@@ -9,10 +9,10 @@ import { inspectRepository } from './repository.js';
 import { scope } from './domain.js';
 import { integrationConfig, provider, setupIntegration } from './integrations.js';
 
-const help = `MyHug Aionis — Many minds. One memory.
+const help = `MyHug Continuity — Many minds. One memory.
 
-Usage: aionis <command> [options]
-Global options after command: --db <path> (or AIONIS_DB), --help
+Usage: myhug-continuity <command> [options]
+Global options after command: --db <path> (or CONTINUITY_DB), --help
 Project commands require --project <lowercase-id>.
 
   init
@@ -102,17 +102,33 @@ function fileInput(path) {
 }
 
 function defaultPath() {
+  if (process.env.CONTINUITY_DB) return process.env.CONTINUITY_DB;
   if (process.env.AIONIS_DB) return process.env.AIONIS_DB;
+  const choose = (current, legacy) =>
+    existsSync(current) || !existsSync(legacy) ? current : legacy;
   switch (process.platform) {
     case 'win32':
-      return join(process.env.LOCALAPPDATA || homedir(), 'MyHug', 'Aionis', 'memory.sqlite');
+      return choose(
+        join(process.env.LOCALAPPDATA || homedir(), 'MyHug', 'Continuity', 'memory.sqlite'),
+        join(process.env.LOCALAPPDATA || homedir(), 'MyHug', 'Aionis', 'memory.sqlite'),
+      );
     case 'darwin':
-      return join(homedir(), 'Library', 'Application Support', 'MyHug Aionis', 'memory.sqlite');
+      return choose(
+        join(homedir(), 'Library', 'Application Support', 'MyHug Continuity', 'memory.sqlite'),
+        join(homedir(), 'Library', 'Application Support', 'MyHug Aionis', 'memory.sqlite'),
+      );
     default:
-      return join(
-        process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'),
-        'myhug-aionis',
-        'memory.sqlite',
+      return choose(
+        join(
+          process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'),
+          'myhug-continuity',
+          'memory.sqlite',
+        ),
+        join(
+          process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share'),
+          'myhug-aionis',
+          'memory.sqlite',
+        ),
       );
   }
 }
@@ -145,7 +161,8 @@ async function main(args) {
   )
     ? first + ' ' + args.shift()
     : first;
-  if (!Object.hasOwn(specs, command)) throw new Error('Unknown command. Run aionis --help.');
+  if (!Object.hasOwn(specs, command))
+    throw new Error('Unknown command. Run myhug-continuity --help.');
   const options = Object.fromEntries(
     ['db', 'help', ...specs[command]].map((name) => [
       name,
@@ -186,7 +203,13 @@ async function main(args) {
       throw new Error('Restore requires --file and an explicit new --db path.');
     const { restoreBackup } = await import('./backup.js');
     console.log(
-      JSON.stringify(restoreBackup(resolve(values.file), path, process.env.AIONIS_BACKUP_PASSWORD)),
+      JSON.stringify(
+        restoreBackup(
+          resolve(values.file),
+          path,
+          process.env.CONTINUITY_BACKUP_PASSWORD ?? process.env.AIONIS_BACKUP_PASSWORD,
+        ),
+      ),
     );
     return;
   }
@@ -198,7 +221,9 @@ async function main(args) {
         createBackup(
           path,
           resolve(values.file),
-          values.plain ? undefined : process.env.AIONIS_BACKUP_PASSWORD,
+          values.plain
+            ? undefined
+            : (process.env.CONTINUITY_BACKUP_PASSWORD ?? process.env.AIONIS_BACKUP_PASSWORD),
           values.plain === true,
         ),
       ),
@@ -266,6 +291,6 @@ async function main(args) {
 }
 
 main(process.argv.slice(2)).catch((error) => {
-  console.error('aionis: ' + error.message);
+  console.error('continuity: ' + error.message);
   process.exitCode = 1;
 });

@@ -7,7 +7,7 @@ import { Store } from '../src/store.js';
 import { compileContext, handoff } from '../src/context.js';
 
 function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'aionis-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'continuity-test-'));
   const path = join(dir, 'memory.sqlite');
   const store = new Store(path, { initialize: true });
   t.after(() => {

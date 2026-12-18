@@ -9,7 +9,7 @@ import { Store } from '../src/store.js';
 
 for (const mode of ['legacy', { pin: '2026-07-28' }]) {
   test('MCP real stdio client: ' + JSON.stringify(mode), { timeout: 20000 }, async (t) => {
-    const dir = mkdtempSync(join(tmpdir(), 'aionis-mcp-'));
+    const dir = mkdtempSync(join(tmpdir(), 'continuity-mcp-'));
     const path = join(dir, 'memory.sqlite');
     const store = new Store(path, { initialize: true });
     const hidden = store.remember('other', {
@@ -26,7 +26,7 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     async function connect(write, operation) {
       const client = new Client(
-        { name: 'aionis-test', version: '1.0.0' },
+        { name: 'continuity-test', version: '1.0.0' },
         { versionNegotiation: { mode } },
       );
       const args = [resolve('src/cli.js'), 'serve', '--db', path, '--project', 'alpha'];

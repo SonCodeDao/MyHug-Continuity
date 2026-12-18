@@ -1,6 +1,6 @@
 # Architecture
 
-Aionis has a local CLI and scoped MCP frontend over one engine.
+Continuity has a local CLI and scoped MCP frontend over one engine.
 
 | Module | Responsibility |
 | --- | --- |

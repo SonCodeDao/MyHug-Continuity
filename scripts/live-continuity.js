@@ -18,7 +18,7 @@ const { values } = parseArgs({
     'require-both': { type: 'boolean', default: false },
   },
 });
-const directory = mkdtempSync(join(tmpdir(), 'aionis-live-'));
+const directory = mkdtempSync(join(tmpdir(), 'continuity-live-'));
 const root = join(directory, 'synthetic-project');
 mkdirSync(root);
 const db = join(directory, 'memory.sqlite');
@@ -67,7 +67,7 @@ function codexTurn(prompt, allowWrite) {
     .trim()
     .split('\n')
     .slice(1)
-    .flatMap((line) => ['-c', 'mcp_servers.aionis.' + line.replace(' = ', '=')]);
+    .flatMap((line) => ['-c', 'mcp_servers.continuity.' + line.replace(' = ', '=')]);
   const result = run(values.codex, [
     'exec',
     '--ephemeral',
@@ -91,7 +91,7 @@ function codexTurn(prompt, allowWrite) {
       (event) =>
         event.type === 'item.completed' &&
         event.item?.type === 'mcp_tool_call' &&
-        event.item?.server === 'aionis' &&
+        event.item?.server === 'continuity' &&
         event.item?.status === 'completed' &&
         !event.item?.error,
     )
@@ -129,9 +129,9 @@ function claudeTurn(prompt) {
     '--tools',
     '',
     '--allowedTools',
-    'mcp__aionis__handoff_latest',
-    'mcp__aionis__memory_add',
-    'mcp__aionis__checkpoint_create',
+    'mcp__continuity__handoff_latest',
+    'mcp__continuity__memory_add',
+    'mcp__continuity__checkpoint_create',
     '--',
     prompt,
   ]);
@@ -141,7 +141,7 @@ function claudeTurn(prompt) {
     .filter((event) => event.type === 'assistant')
     .flatMap((event) =>
       (event.message?.content ?? [])
-        .filter((block) => block.type === 'tool_use' && block.name?.startsWith('mcp__aionis__'))
+        .filter((block) => block.type === 'tool_use' && block.name?.startsWith('mcp__continuity__'))
         .map((block) => block.name.split('__').at(-1)),
     );
   const final = records.findLast((event) => event.type === 'result');
@@ -150,7 +150,10 @@ function claudeTurn(prompt) {
 }
 
 function verifyAnswer(result, marker) {
-  assert.ok(result.calls.includes('handoff_latest'), 'Receiver must call Aionis handoff_latest.');
+  assert.ok(
+    result.calls.includes('handoff_latest'),
+    'Receiver must call Continuity handoff_latest.',
+  );
   for (const text of [marker, pending, constraint])
     assert.ok(result.final.includes(text), 'Receiver missed a required continuity field.');
 }
@@ -193,7 +196,7 @@ try {
   }
 
   const source = codexTurn(
-    'Authorized synthetic Aionis integration test. Only use Aionis MCP tools; do not modify files. ' +
+    'Authorized synthetic Continuity integration test. Only use Continuity MCP tools; do not modify files. ' +
       'Call memory_add with kind decision and content "Synthetic handoff marker: ' +
       firstMarker +
       '". ' +
@@ -213,7 +216,7 @@ try {
   report.codex.source = { status: 'passed', calls: source.calls, usage: source.usage };
 
   const receivePrompt =
-    'Authorized synthetic continuity test. Use only Aionis MCP handoff_latest to read the current checkpoint. ' +
+    'Authorized synthetic continuity test. Use only Continuity MCP handoff_latest to read the current checkpoint. ' +
     'Return all exact synthetic handoff markers present in its evidence, pending work and confirmed user constraint from the returned JSON. Do not infer or guess.';
   if (claudeAuthenticated) {
     const received = claudeTurn(
@@ -248,7 +251,7 @@ try {
         cwd: root,
         last_assistant_message:
           fence +
-          'aionis-handoff-v1\n' +
+          'continuity-handoff-v1\n' +
           JSON.stringify({
             objective: 'Synthetic adapter continuation',
             pending: [pending],

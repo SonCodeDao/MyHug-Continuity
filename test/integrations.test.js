@@ -20,7 +20,7 @@ import { integrationConfig, setupIntegration } from '../src/integrations.js';
 import { handoff } from '../src/context.js';
 
 function fixture(t) {
-  const directory = mkdtempSync(join(tmpdir(), 'aionis-integrations-'));
+  const directory = mkdtempSync(join(tmpdir(), 'continuity-integrations-'));
   const root = join(directory, 'project with spaces');
   mkdirSync(root);
   const db = join(directory, 'memory.sqlite');
@@ -41,7 +41,7 @@ function event(root, host, summary, session = 'synthetic-session') {
     last_assistant_message:
       'Synthetic summary\n' +
       fence +
-      'aionis-handoff-v1\n' +
+      'continuity-handoff-v1\n' +
       JSON.stringify(summary) +
       '\n' +
       fence,
@@ -72,7 +72,7 @@ test('configuration is project-bound, read-only by default and does not write ho
   const { root, db } = fixture(t);
   const codex = integrationConfig({ host: 'codex', project: 'alpha', root, db });
   assert.equal(codex.hooks, null);
-  assert.match(codex.mcp, /mcp_servers\.aionis/);
+  assert.match(codex.mcp, /mcp_servers\.continuity/);
   assert.doesNotMatch(codex.mcp, /--allow-write/);
   const claude = integrationConfig({
     host: 'claude-code',
@@ -82,7 +82,7 @@ test('configuration is project-bound, read-only by default and does not write ho
     capture: true,
     allowWrite: true,
   });
-  const server = claude.mcp.mcpServers.aionis;
+  const server = claude.mcp.mcpServers.continuity;
   assert.equal(server.type, 'stdio');
   assert.ok(server.args.includes('--allow-write'));
   assert.ok(claude.hooks.hooks.Stop[0].hooks[0].args.includes(realpathSync(root)));
@@ -110,7 +110,7 @@ test('project-local setup is idempotent and refuses conflicting existing setting
   assert.equal(first.created.length, 2);
   assert.deepEqual(setupIntegration(claude).created, []);
   const mcp = JSON.parse(readFileSync(join(root, '.mcp.json'), 'utf8'));
-  assert.equal(mcp.mcpServers.aionis.type, 'stdio');
+  assert.equal(mcp.mcpServers.continuity.type, 'stdio');
 });
 
 test('Codex and Claude Stop adapters capture marked summaries, retry idempotently and preserve provenance', (t) => {

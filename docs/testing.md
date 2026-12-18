@@ -30,7 +30,7 @@ For a future required, fully live run, use `npm run test:live -- --require-both`
 
 Observed strict preflight result: exit code 1, `mode: "strict-live"`, Claude model status `blocked`, Codex source and receiver status `not-run`, and `crossProviderModelContinuity: "blocked"`. No model requests or simulated transfer were executed. The complete automated suite was rerun and all 18 tests passed, along with build, lint and formatting checks.
 
-The v0.1.0 hosted CI run completed successfully on the configured Windows, Linux and macOS matrix. The v0.2.0 local suite includes the additional configuration safety, retry, root scope, credential screening and provider-labeled handoff tests. The [v0.2.0 CI run](https://github.com/SonCodeDao/MyHug-Aionis/actions/runs/50238565071) for implementation commit e78b17e completed successfully across all three supported platforms.
+The v0.1.0 hosted CI run completed successfully on the configured Windows, Linux and macOS matrix. The v0.2.0 local suite includes the additional configuration safety, retry, root scope, credential screening and provider-labeled handoff tests. The [v0.2.0 CI run](https://github.com/SonCodeDao/MyHug-Continuity/actions/runs/50238565071) for implementation commit e78b17e completed successfully across all three supported platforms.
 
 ## 0.1.0 observed Windows results
 
@@ -74,4 +74,4 @@ These measurements are specific to the synthetic dataset and host. UTF-8 bytes a
 
 ## Further cross-agent evaluation
 
-The 0.2.0 live harness establishes functional capture and retrieval under the verified conditions above. A larger controlled comparative evaluation remains planned: freeze a repository task and hidden acceptance checks; compare fresh unassisted sessions, human-written summaries/project instructions and Aionis handoffs using the same agent configuration and context budget. Measure preserved constraints, recovered decisions, correct pending work, acceptance-check completion, repeated work, provider tokens, time and resources. Repeat with both authenticated models. Report failures and actual scores.
+The 0.2.0 live harness establishes functional capture and retrieval under the verified conditions above. A larger controlled comparative evaluation remains planned: freeze a repository task and hidden acceptance checks; compare fresh unassisted sessions, human-written summaries/project instructions and Continuity handoffs using the same agent configuration and context budget. Measure preserved constraints, recovered decisions, correct pending work, acceptance-check completion, repeated work, provider tokens, time and resources. Repeat with both authenticated models. Report failures and actual scores.

@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 test('independent CLI processes import, persist, retrieve, and produce a handoff', (t) => {
-  const directory = mkdtempSync(join(tmpdir(), 'aionis-cli-'));
+  const directory = mkdtempSync(join(tmpdir(), 'continuity-cli-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const db = join(directory, 'memory.sqlite');
   const cmd = (...args) =>

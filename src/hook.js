@@ -3,7 +3,8 @@ import { record, scope, string } from './domain.js';
 import { checkHookRoot, provider, rejectSensitive } from './integrations.js';
 
 const fence = '\x60\x60\x60';
-const prefix = fence + 'aionis-handoff-v1';
+const prefix = fence + 'continuity-handoff-v1';
+const legacyPrefix = fence + 'aionis-handoff-v1';
 const maxHookBytes = 1024 * 1024;
 const maxSummaryBytes = 64 * 1024;
 
@@ -27,19 +28,22 @@ function parseSummary(message) {
   if (typeof message !== 'string') return null;
   const normalized = message.replaceAll('\r\n', '\n').trimEnd();
   const lines = normalized.split('\n');
-  const open = lines.indexOf(prefix);
+  const openings = lines
+    .map((line, index) => ([prefix, legacyPrefix].includes(line) ? index : -1))
+    .filter((index) => index >= 0);
+  const open = openings[0] ?? -1;
   if (open === -1) return null;
-  if (lines.lastIndexOf(prefix) !== open || lines.at(-1) !== fence || open >= lines.length - 2) {
-    throw new Error('Expected one complete Aionis summary block at the end of the response.');
+  if (openings.length !== 1 || lines.at(-1) !== fence || open >= lines.length - 2) {
+    throw new Error('Expected one complete Continuity summary block at the end of the response.');
   }
   const content = lines.slice(open + 1, -1).join('\n');
   if (Buffer.byteLength(content) > maxSummaryBytes)
-    throw new Error('Aionis summary exceeds 64 KiB.');
+    throw new Error('Continuity summary exceeds 64 KiB.');
   let summary;
   try {
     summary = JSON.parse(content);
   } catch {
-    throw new Error('Aionis summary must contain valid JSON.');
+    throw new Error('Continuity summary must contain valid JSON.');
   }
   record(summary, 'hook summary', [
     'objective',
@@ -67,7 +71,8 @@ export function captureHook(store, { host, project, root }, event) {
   scope(project);
   if (!event || typeof event !== 'object' || Array.isArray(event))
     throw new Error('Invalid hook event.');
-  if (event.hook_event_name !== 'Stop') throw new Error('Aionis capture accepts Stop events only.');
+  if (event.hook_event_name !== 'Stop')
+    throw new Error('Continuity capture accepts Stop events only.');
   checkHookRoot(root, event.cwd);
   const session = eventId(event.session_id, 'Session ID');
   const turn = host === 'codex' && event.turn_id != null ? eventId(event.turn_id, 'Turn ID') : '';
