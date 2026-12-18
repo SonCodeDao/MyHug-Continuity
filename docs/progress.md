@@ -14,6 +14,8 @@ Implemented and validated within the available provider access.
 
 Remaining: authenticate Claude Code and repeat the live cross-provider harness, confirm actual host-dispatched Stop events using normal trust flow, then run comparative continuity benchmarks. Hosted CI for both 0.1.0 and the 0.2.0 implementation commit completed successfully on the Windows, Linux and macOS matrix.
 
+Follow-up: the official Claude Code OAuth flow was opened on the validation host, but the available account had the Free plan and no eligible Claude Code/Console access was available. The live Claude model leg remains blocked. The live continuity harness now supports `--require-both` to fail before model requests when either provider is unauthenticated, preventing a fixture fallback from being mistaken for a required two-provider run.
+
 ## 0.1.0 local proof of concept
 
 Implemented and validated on Windows.

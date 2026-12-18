@@ -15,6 +15,7 @@ const { values } = parseArgs({
   options: {
     codex: { type: 'string', default: 'codex' },
     claude: { type: 'string', default: 'claude' },
+    'require-both': { type: 'boolean', default: false },
   },
 });
 const directory = mkdtempSync(join(tmpdir(), 'aionis-live-'));
@@ -26,7 +27,12 @@ const firstMarker = 'ORCHID-' + randomUUID().slice(0, 8);
 const secondMarker = 'VIOLET-' + randomUUID().slice(0, 8);
 const constraint = 'Keep synthetic data local';
 const pending = 'Run synthetic offline verification';
-const report = { fixture: 'Synthetic data only', codex: {}, claude: {} };
+const report = {
+  fixture: 'Synthetic data only',
+  mode: values['require-both'] ? 'strict-live' : 'live-with-fixture-fallback',
+  codex: {},
+  claude: {},
+};
 const store = new Store(db, { initialize: true });
 
 function run(command, args, cwd = root) {
@@ -161,8 +167,30 @@ try {
     content: 'Unrelated private marker',
   });
   const codexStatus = run(values.codex, ['login', 'status']);
-  if (codexStatus.status !== 0)
+  if (codexStatus.status !== 0) {
+    report.crossProviderModelContinuity = 'blocked';
     throw new Error('Codex CLI is unavailable or has no authenticated session.');
+  }
+
+  const claudeStatus = run(values.claude, ['auth', 'status']);
+  let claudeAuthenticated = false;
+  if (claudeStatus.status === 0) {
+    try {
+      claudeAuthenticated = JSON.parse(claudeStatus.stdout).loggedIn === true;
+    } catch {}
+  }
+  if (!claudeAuthenticated && values['require-both']) {
+    report.codex.source = { status: 'not-run' };
+    report.codex.receiver = { status: 'not-run' };
+    report.claude.model = {
+      status: 'blocked',
+      reason: 'Claude Code CLI has no authenticated session. Provider access is required.',
+    };
+    report.crossProviderModelContinuity = 'blocked';
+    throw new Error(
+      'Strict live continuity requires authenticated Codex and Claude Code sessions. No model requests were made.',
+    );
+  }
 
   const source = codexTurn(
     'Authorized synthetic Aionis integration test. Only use Aionis MCP tools; do not modify files. ' +
@@ -184,13 +212,6 @@ try {
   assert.ok(initial.context.evidence.some((memory) => memory.content.includes(firstMarker)));
   report.codex.source = { status: 'passed', calls: source.calls, usage: source.usage };
 
-  const claudeStatus = run(values.claude, ['auth', 'status']);
-  let claudeAuthenticated = false;
-  if (claudeStatus.status === 0) {
-    try {
-      claudeAuthenticated = JSON.parse(claudeStatus.stdout).loggedIn === true;
-    } catch {}
-  }
   const receivePrompt =
     'Authorized synthetic continuity test. Use only Aionis MCP handoff_latest to read the current checkpoint. ' +
     'Return all exact synthetic handoff markers present in its evidence, pending work and confirmed user constraint from the returned JSON. Do not infer or guess.';
@@ -254,6 +275,7 @@ try {
   assert.equal(report.scopeIsolation, true);
   console.log(JSON.stringify(report, null, 2));
 } catch (error) {
+  report.crossProviderModelContinuity ??= 'failed';
   report.failure = error.message;
   console.error(JSON.stringify(report, null, 2));
   process.exitCode = 1;

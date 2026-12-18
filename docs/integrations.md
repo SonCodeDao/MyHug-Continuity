@@ -95,4 +95,6 @@ npm run test:live -- --codex codex --claude claude
 
 This explicitly opt-in harness invokes authenticated models on synthetic data. On Windows, supply a real executable path if a CLI name resolves to a batch shim. It uses a disposable database, verifies the Codex source's actual MCP writes, then attempts a Claude model receiver if authenticated, followed by a fresh Codex receiver. When Claude is unavailable or unauthenticated, the harness explicitly substitutes a Claude-shaped adapter fixture and reports model-level cross-provider continuity as unverified. Normal application use and automated tests do not require model access.
 
+For the required live Codex → Claude Code → Codex acceptance test, add `--require-both`. It checks both CLI authentication statuses before any model request and reports a blocked run with a nonzero exit code rather than using a synthetic substitute. Claude Code provider access follows [Anthropic's documented eligibility](https://support.claude.com/en/articles/14554922-claude-code-user-faq); Aionis remains usable without it.
+
 See [testing](testing.md) for observed results.

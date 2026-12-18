@@ -6,6 +6,7 @@
 - Provider-specific provenance, latest-checkpoint handoff and idempotent Stop-event capture of structured summaries.
 - Capture scope validation, bounded inputs, obvious-credential guard and rejection of forged confirmation fields.
 - Cross-provider adapter and MCP process tests, live Codex source/receiver validation, Claude Code MCP connection validation, and an opt-in model continuity harness.
+- Strict live continuity mode detects missing provider authentication before model requests and reports a blocked result without a fixture fallback.
 
 Live Claude model invocation and actual host-dispatched Stop hooks remain unverified.
 
